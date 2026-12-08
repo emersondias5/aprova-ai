@@ -28,11 +28,13 @@ supabase/
 4. Em **Table Editor** devem aparecer: perfis, questoes (36 linhas), respostas, favoritos, uso_ia.
 
 ### 3. Criar a função da IA
-1. Pegue uma chave da API da Anthropic em console.anthropic.com > **API Keys** (precisa ter créditos).
-2. No Supabase: **Edge Functions** > **Secrets** > adicione `ANTHROPIC_API_KEY` com a sua chave.
-   - Opcional: `LIMITE_IA_DIA` (padrão 30 usos por pessoa por dia) e `MODELO_IA` (padrão `claude-sonnet-5-5`; use `claude-haiku-5-5` para gastar menos).
+1. Escolha a IA:
+   - **Grátis (Gemini):** em aistudio.google.com, entre com sua conta Google > **Get API key** > **Create API key**. Não pede cartão. No plano grátis, o Google pode usar os textos enviados para melhorar os produtos dele.
+   - **Paga (Claude):** chave em platform.claude.com/settings/keys, com créditos comprados em Billing.
+2. No Supabase: **Edge Functions** > **Secrets** > adicione `GEMINI_API_KEY` (grátis) **ou** `ANTHROPIC_API_KEY` (Claude). Se as duas existirem, o app usa o Gemini.
+   - Opcional: `LIMITE_IA_DIA` (padrão 30 usos por pessoa por dia), `MODELO_GEMINI` (padrão `gemini-flash-latest`) e `MODELO_IA` (Claude; padrão `claude-sonnet-5-5`).
 3. **Edge Functions** > **Deploy a new function** > **Via Editor**. Nome: `ia` (exatamente assim).
-4. Apague o código de exemplo, cole todo o `supabase/functions/ia/index.ts` e toque em **Deploy**.
+4. Apague o código de exemplo e cole o código em duas partes, em sequência: `supabase/functions/ia/parte1.txt` e depois `parte2.txt` (juntas formam o `index.ts`). Toque em **Deploy**.
 
 ### 4. Configurar o login por e-mail
 1. **Authentication** > **URL Configuration**:

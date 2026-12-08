@@ -1,7 +1,8 @@
 // APROVA AI · Edge Function "ia"
-// Faz todas as chamadas à IA (Claude) pelo servidor, com a chave guardada em segredo,
+// Faz todas as chamadas à IA pelo servidor, com a chave guardada em segredo,
 // conferindo o login e o limite diário de cada usuário.
-// Segredo obrigatório: ANTHROPIC_API_KEY. Opcionais: MODELO_IA, LIMITE_IA_DIA.
+// Segredo obrigatório: GEMINI_API_KEY (grátis, Google AI Studio) ou ANTHROPIC_API_KEY (Claude, pago).
+// Opcionais: MODELO_GEMINI, MODELO_IA (Claude), LIMITE_IA_DIA.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const CORS = {
@@ -20,7 +21,31 @@ const resposta = (corpo: unknown, status = 200) =>
 
 class Aviso extends Error {}
 
-async function claude(system: string, pedido: string, maxTokens = 900): Promise<string> {
+const ERRO_IA = "A IA está indisponível agora. Tente de novo em alguns minutos.";
+
+// Usa o Gemini (grátis) se GEMINI_API_KEY existir; senão usa o Claude (ANTHROPIC_API_KEY).
+async function chamarIA(system: string, pedido: string, maxTokens = 900): Promise<string> {
+  const gemini = Deno.env.get("GEMINI_API_KEY");
+  if (gemini) {
+    const modelo = Deno.env.get("MODELO_GEMINI") ?? "gemini-flash-latest";
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+      method: "POST",
+      headers: { "x-goog-api-key": gemini, "content-type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: "user", parts: [{ text: pedido }] }],
+        generationConfig: { maxOutputTokens: Math.max(maxTokens * 4, 8192), temperature: 0.7 },
+      }),
+    });
+    if (!r.ok) {
+      console.error("Gemini", r.status, (await r.text()).slice(0, 500));
+      throw new Aviso(r.status === 429 ? "A IA gratuita atingiu o limite por agora. Tente de novo em alguns minutos." : ERRO_IA);
+    }
+    const d = await r.json();
+    const texto = (d.candidates?.[0]?.content?.parts ?? []).filter((p: { text?: string; thought?: boolean }) => p.text && !p.thought).map((p: { text: string }) => p.text).join("").trim();
+    if (!texto) { console.error("Gemini sem texto", JSON.stringify(d).slice(0, 500)); throw new Aviso(ERRO_IA); }
+    return texto;
+  }
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
@@ -32,7 +57,7 @@ async function claude(system: string, pedido: string, maxTokens = 900): Promise<
   });
   if (!r.ok) {
     console.error("Claude", r.status, (await r.text()).slice(0, 500));
-    throw new Aviso("A IA está indisponível agora. Tente de novo em alguns minutos.");
+    throw new Aviso(ERRO_IA);
   }
   const d = await r.json();
   return (d.content ?? []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join("").trim();
@@ -95,7 +120,7 @@ Deno.serve(async (req) => {
         if (!duvida) throw new Aviso("Escreva sua dúvida.");
         pedido = `O aluno está estudando esta questão:\n${formatar(q)}\n\nDúvida do aluno: """${duvida}"""\n\nResponda à dúvida em até 120 palavras. Se ela não tiver relação com estudos para concursos, diga educadamente que só pode ajudar com o conteúdo.`;
       }
-      return resposta({ texto: await claude(PROF, pedido, 700), restante });
+      return resposta({ texto: await chamarIA(PROF, pedido, 700), restante });
     }
 
     if (acao === "gerar") {
@@ -105,7 +130,7 @@ Deno.serve(async (req) => {
       if (!materia) throw new Aviso("Escolha uma matéria.");
       const ce = banca === "Cebraspe";
       const pedido = `Crie ${n} questões INÉDITAS de concurso público no estilo da banca ${banca}, da matéria "${materia}"${assunto ? `, assunto "${assunto}"` : ", em assuntos variados e muito cobrados"}, para o cargo de ${cargo}${area ? ` (área ${area})` : ""}. ${ce ? "Formato Certo/Errado: cada item é uma afirmação para o candidato julgar; misture itens certos e errados." : "Múltipla escolha com 5 alternativas plausíveis e só uma correta; varie a posição da correta."} Use só fatos de que tenha certeza e não copie questões de provas reais.\nResponda SOMENTE com JSON válido: um array de objetos {"s":"assunto curto","n":"Fácil" ou "Média" ou "Difícil","t":"enunciado","o":${ce ? '["Certo","Errado"]' : '["5 alternativas, sem letras"]'},"c":índice da correta começando em 0,"e":"explicação do gabarito em até 70 palavras"}.`;
-      const v = lerJSON(await claude(PROF, pedido, 3500));
+      const v = lerJSON(await chamarIA(PROF, pedido, 3500));
       const lista = Array.isArray(v) ? v : Array.isArray(v?.questoes) ? v.questoes : [];
       const linhas = [];
       for (const x of lista) {
@@ -127,7 +152,7 @@ Deno.serve(async (req) => {
     const texto = txt(corpo.texto, 15000);
     if (texto.length < 20) throw new Aviso("Cole um trecho maior do edital.");
     const pedido = `Leia o trecho de edital de concurso público abaixo e extraia as disciplinas do conteúdo programático. Quando a disciplina corresponder a uma destas, use exatamente este nome: ${NOMES}. Responda SOMENTE com JSON válido: {"cargo":"cargo citado ou vazio","materias":[{"nome":"nome curto da disciplina","peso":1, 2 ou 3 conforme o número de questões ou a extensão do conteúdo,"assuntos":["até 8 tópicos principais, curtos"]}]}. No máximo 8 disciplinas. Não invente disciplinas que não estejam no texto.\n\nEDITAL:\n"""\n${texto}\n"""`;
-    const v = lerJSON(await claude("Você extrai dados de editais de concursos públicos brasileiros com precisão.", pedido, 1500));
+    const v = lerJSON(await chamarIA("Você extrai dados de editais de concursos públicos brasileiros com precisão.", pedido, 1500));
     const materias = (Array.isArray(v?.materias) ? v.materias : [])
       .filter((x: { nome?: unknown }) => typeof x?.nome === "string" && x.nome.trim())
       .slice(0, 8)
