@@ -77,13 +77,23 @@ const formatar = (q: Questao) =>
   q.alternativas.map((o, j) => (q.tipo === "ce" ? "- " : "ABCDE"[j] + ") ") + o).join("\n") +
   `\nGabarito: ${q.tipo === "ce" ? q.alternativas[q.gabarito] : "letra " + "ABCDE"[q.gabarito]}`;
 
+// Chaves novas (sb_publishable_ / sb_secret_) quando existirem; senão as antigas (anon / service_role)
+function chave(nova: string, antiga: string): string {
+  try {
+    const v = JSON.parse(Deno.env.get(nova) ?? "");
+    const k = typeof v === "string" ? v : v?.default ?? Object.values(v ?? {})[0];
+    if (typeof k === "string" && k) return k;
+  } catch { /* sem chaves novas */ }
+  return Deno.env.get(antiga) ?? "";
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return resposta({ erro: "Método não permitido." }, 405);
 
   const url = Deno.env.get("SUPABASE_URL")!;
-  const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  const doUsuario = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
+  const admin = createClient(url, chave("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY"));
+  const doUsuario = createClient(url, chave("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY"), {
     global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
   });
   const { data: { user } } = await doUsuario.auth.getUser();
