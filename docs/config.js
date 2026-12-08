@@ -1,6 +1,5 @@
-// Preencha com os dados do seu projeto Supabase:
-// Painel do Supabase > Project Settings > API
+// Dados públicos do projeto Supabase (podem ficar no app).
 window.APROVA_CONFIG = {
-  url: 'https://SEU-PROJETO.supabase.co',
-  anonKey: 'COLE-AQUI-A-CHAVE-ANON-PUBLIC'
+  url: 'https://hjutnarjzuatbjfrmixt.supabase.co',
+  anonKey: 'sb_publishable_DoqjvpwQ9X027XSfU0Vz5Q_lXSdJbLm'
 };
