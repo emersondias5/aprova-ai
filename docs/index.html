@@ -144,7 +144,7 @@ input[type=search]{flex:1;min-height:48px;border:1.5px solid var(--line);border-
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:0 6px 20px #0004;z-index:9;max-width:90vw}
 </style>
 
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -162,7 +162,7 @@ const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 let Q=[],qErr=false;
 const KEYS={'Português':['língua portuguesa','português','interpretação de texto'],'Raciocínio Lógico':['raciocínio lógico','lógica'],'Informática':['informática','noções de informática'],'Direito Constitucional':['direito constitucional','constituição'],'Direito Administrativo':['direito administrativo','atos administrativos'],'Direito Penal':['direito penal','código penal'],'Direito Processual Civil':['processo civil','processual civil'],'Direito Tributário':['tributário'],'Contabilidade':['contabilidade'],'Matemática Financeira':['matemática financeira','juros'],'Conhecimentos Bancários':['bancários','sistema financeiro'],'Atualidades':['atualidades'],'Legislação do SUS':['sus','saúde pública']};
 const NOVO=()=>({p:{area:'Administrativa',cargo:'',banca:'FGV',data:'',horas:3,mats:null,ed:null},resp:[],h:{},fav:{},hoje:{},min:{},ult:null});
-let S=NOVO(),st={},user=null;
+let S=NOVO(),st={},user=null,erroMsg='';
 const CFG=window.APROVA_CONFIG||{};
 let sb=null;try{if(CFG.url&&CFG.anonKey&&!/SEU-PROJETO|COLE-AQUI/.test(CFG.url+CFG.anonKey)&&window.supabase)sb=window.supabase.createClient(CFG.url,CFG.anonKey)}catch(e){}
 let view='login',qi=0,qSel=null,qDone=false,F=null,showF=false,sim=null,tick=null;
@@ -306,7 +306,7 @@ function render(){
  clearInterval(tick);
  if(!user&&view!=='carregando')view='login';
  $('#tabs').hidden=!user||['login','carregando','erro'].includes(view);$('#btnPerfil').hidden=!user;
- const V={login:vLogin,carregando:()=>{$('#topExtra').innerHTML='';return '<p class="mut" style="text-align:center;margin-top:40px">Carregando seus dados…</p>'},erro:()=>{$('#topExtra').innerHTML='';return '<div class="card"><b>Não consegui carregar seus dados.</b><p class="mut">Verifique a internet e tente de novo.</p><button class="btn gold wide" id="recarregar">Tentar de novo</button></div>'},inicio:vInicio,plano:vPlano,questoes:vQuestoes,simulado:vSimulado,desempenho:vDesempenho,perfil:vPerfil};
+ const V={login:vLogin,carregando:()=>{$('#topExtra').innerHTML='';return '<p class="mut" style="text-align:center;margin-top:40px">Carregando seus dados…</p>'},erro:()=>{$('#topExtra').innerHTML='';return '<div class="card"><b>Não consegui carregar seus dados.</b><p class="mut">Verifique a internet e tente de novo.</p>'+(erroMsg?'<p class="small" style="color:var(--bad)">Detalhe: '+esc(erroMsg)+'</p>':'')+'<button class="btn gold wide" id="recarregar">Tentar de novo</button></div>'},inicio:vInicio,plano:vPlano,questoes:vQuestoes,simulado:vSimulado,desempenho:vDesempenho,perfil:vPerfil};
  $('#main').innerHTML=V[view]();
  if(view==='simulado'&&sim&&!sim.fim)tick=setInterval(()=>{const s=sim.end-Date.now();if(s<=0){sim.fim=true;fimSim();return}const c=$('#clock');if(c)c.textContent=Math.floor(s/6e4)+':'+String(Math.floor(s%6e4/1e3)).padStart(2,'0')},500);
 }
@@ -357,7 +357,7 @@ async function carregar(){
   rs.data.forEach(r=>{const q=qm[r.questao_id];if(!q)return;const t=new Date(r.criado_em);S.resp.push({q:q.id,m:q.m,ok:r.acertou,t:t.getTime()});S.h[q.id]={r:r.resposta,ok:r.acertou,d:t.toLocaleDateString('pt-BR')}});
   fv.data.forEach(r=>S.fav[r.questao_id]=1);calc();AI=true;qErr=false;
   view=rec?'login':pf.data&&pf.data.cargo?'inicio':'perfil';if(view==='perfil')toast('Bem-vindo! Comece contando qual é o seu concurso.');
- }catch(err){qErr=true;view='erro'}
+ }catch(err){qErr=true;erroMsg=String(err&&(err.message||err.code)||err);console.error(err);view='erro'}
  render();
 }
 function vLogin(){
