@@ -1,0 +1,54 @@
+// APROVA AI · Edge Function "ia"
+// Faz todas as chamadas à IA (Claude) pelo servidor, com a chave guardada em segredo,
+// conferindo o login e o limite diário de cada usuário.
+// Segredo obrigatório: ANTHROPIC_API_KEY. Opcionais: MODELO_IA, LIMITE_IA_DIA.
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const LIMITE = Number(Deno.env.get("LIMITE_IA_DIA") ?? "30");
+const MODELO = Deno.env.get("MODELO_IA") ?? "claude-sonnet-5-5";
+const NIVEIS = ["Fácil", "Média", "Difícil"];
+const NOMES = "Português, Raciocínio Lógico, Informática, Direito Constitucional, Direito Administrativo, Direito Penal, Matemática Financeira, Legislação do SUS, Contabilidade";
+const PROF = "Você é professor de cursinho preparatório para concursos públicos no Brasil. Responda em português do Brasil, em texto corrido e curto, sem títulos. Pode usar **negrito** em até duas expressões-chave. Seja exato: use a legislação em vigor e, se não tiver certeza de um detalhe, diga isso.";
+
+const resposta = (corpo: unknown, status = 200) =>
+  new Response(JSON.stringify(corpo), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+class Aviso extends Error {}
+
+async function claude(system: string, pedido: string, maxTokens = 900): Promise<string> {
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "x-api-key": Deno.env.get("ANTHROPIC_API_KEY") ?? "",
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({ model: MODELO, max_tokens: maxTokens, system, messages: [{ role: "user", content: pedido }] }),
+  });
+  if (!r.ok) {
+    console.error("Claude", r.status, (await r.text()).slice(0, 500));
+    throw new Aviso("A IA está indisponível agora. Tente de novo em alguns minutos.");
+  }
+  const d = await r.json();
+  return (d.content ?? []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join("").trim();
+}
+
+function lerJSON(texto: string) {
+  const m = texto.match(/[\[{][\s\S]*[\]}]/);
+  if (!m) throw new Aviso("A resposta da IA veio num formato inesperado. Tente de novo.");
+  try { return JSON.parse(m[0]); } catch { throw new Aviso("A resposta da IA veio num formato inesperado. Tente de novo."); }
+}
+
+const txt = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+type Questao = { id: string; materia: string; assunto: string; tipo: string; enunciado: string; alternativas: string[]; gabarito: number };
+const formatar = (q: Questao) =>
+  `Matéria: ${q.materia}\nAssunto: ${q.assunto}\nEnunciado: ${q.enunciado}\nAlternativas:\n` +
+  q.alternativas.map((o, j) => (q.tipo === "ce" ? "- " : "ABCDE"[j] + ") ") + o).join("\n") +
+  `\nGabarito: ${q.tipo === "ce" ? q.alternativas[q.gabarito] : "letra " + "ABCDE"[q.gabarito]}`;
+
