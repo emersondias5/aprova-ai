@@ -144,7 +144,7 @@ input[type=search]{flex:1;min-height:48px;border:1.5px solid var(--line);border-
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:0 6px 20px #0004;z-index:9;max-width:90vw}
 </style>
 
-<script src="config.js"></script>
+<script src="config.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -362,7 +362,7 @@ async function carregar(){
 }
 function vLogin(){
  $('#topExtra').innerHTML=`<p style="margin:12px 0 0;color:#c8d0e4;font-size:14px">Sua preparação para concursos, com plano, questões e IA</p>`;
- if(!sb)return `<div class="card"><b>App ainda não configurado.</b><p class="mut">Preencha o arquivo config.js com a URL e a chave pública (anon) do seu projeto Supabase.</p></div>`;
+ if(!sb)return !window.supabase?`<div class="card"><b>Não consegui carregar o app.</b><p class="mut">Verifique a internet e recarregue a página.</p></div>`:`<div class="card"><b>App ainda não configurado.</b><p class="mut">Preencha o arquivo config.js com a URL e a chave pública do seu projeto Supabase.</p></div>`;
  const m=authModo;
  return `<h1>${m==='criar'?'Criar conta':m==='esqueci'?'Recuperar senha':m==='nova'?'Nova senha':'Entrar'}</h1>
  <form id="fAuth" class="card" style="margin-top:12px" novalidate>
