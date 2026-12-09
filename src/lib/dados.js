@@ -8,8 +8,18 @@ export const AREAS = {
   Bancária: ['Português', 'Matemática Financeira', 'Conhecimentos Bancários', 'Informática', 'Atualidades'],
   Saúde: ['Português', 'Legislação do SUS', 'Raciocínio Lógico', 'Informática', 'Conhecimentos Específicos'],
   Educação: ['Português', 'Legislação Educacional', 'Didática', 'Raciocínio Lógico', 'Atualidades'],
+  'Guarda Municipal': ['Português', 'Matemática', 'Estatuto das Guardas Municipais', 'Direito Constitucional', 'Direitos Humanos'],
+  'PM e Bombeiros': ['Português', 'Matemática', 'Direito Constitucional', 'Direitos Humanos', 'Direito Penal Militar'],
+  'Polícia Penal': ['Português', 'Lei de Execução Penal', 'Direito Penal', 'Direitos Humanos', 'Direito Constitucional'],
+  Exército: ['Português', 'Matemática', 'História do Brasil', 'Geografia do Brasil', 'Inglês'],
+  Marinha: ['Português', 'Matemática', 'Física', 'Química', 'Inglês'],
+  Aeronáutica: ['Português', 'Matemática', 'Física', 'Inglês'],
+  Previdenciária: ['Português', 'Direito Previdenciário', 'Raciocínio Lógico', 'Informática', 'Ética no Serviço Público'],
+  Legislativa: ['Português', 'Direito Constitucional', 'Processo Legislativo', 'Regimento Interno', 'Informática'],
+  Trânsito: ['Português', 'Legislação de Trânsito', 'Direito Constitucional', 'Raciocínio Lógico', 'Informática'],
+  'Tecnologia da Informação': ['Português', 'Raciocínio Lógico', 'Banco de Dados', 'Redes de Computadores', 'Engenharia de Software'],
 };
-export const BANCAS = ['Cebraspe', 'FGV', 'FCC', 'Vunesp', 'Cesgranrio', 'Outra'];
+export const BANCAS = ['Cebraspe', 'FGV', 'FCC', 'Vunesp', 'Cesgranrio', 'IBFC', 'Instituto AOCP', 'Idecan', 'Consulplan', 'Quadrix', 'Própria (Forças Armadas)', 'Outra'];
 export const NIVEIS = ['Fácil', 'Média', 'Difícil'];
 export const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 export const LETRAS = 'ABCDE';
