@@ -155,12 +155,22 @@ const AREAS={
  'Fiscal':['Português','Matemática Financeira','Contabilidade','Direito Tributário','Raciocínio Lógico'],
  'Bancária':['Português','Matemática Financeira','Conhecimentos Bancários','Informática','Atualidades'],
  'Saúde':['Português','Legislação do SUS','Raciocínio Lógico','Informática','Conhecimentos Específicos'],
- 'Educação':['Português','Legislação Educacional','Didática','Raciocínio Lógico','Atualidades']};
-const BANCAS=['Cebraspe','FGV','FCC','Vunesp','Cesgranrio','Outra'];
+ 'Educação':['Português','Legislação Educacional','Didática','Raciocínio Lógico','Atualidades'],
+ 'Guarda Municipal':['Português','Matemática','Estatuto das Guardas Municipais','Direito Constitucional','Direitos Humanos'],
+ 'PM e Bombeiros':['Português','Matemática','Direito Constitucional','Direitos Humanos','Direito Penal Militar'],
+ 'Polícia Penal':['Português','Lei de Execução Penal','Direito Penal','Direitos Humanos','Direito Constitucional'],
+ 'Exército':['Português','Matemática','História do Brasil','Geografia do Brasil','Inglês'],
+ 'Marinha':['Português','Matemática','Física','Química','Inglês'],
+ 'Aeronáutica':['Português','Matemática','Física','Inglês'],
+ 'Previdenciária':['Português','Direito Previdenciário','Raciocínio Lógico','Informática','Ética no Serviço Público'],
+ 'Legislativa':['Português','Direito Constitucional','Processo Legislativo','Regimento Interno','Informática'],
+ 'Trânsito':['Português','Legislação de Trânsito','Direito Constitucional','Raciocínio Lógico','Informática'],
+ 'Tecnologia da Informação':['Português','Raciocínio Lógico','Banco de Dados','Redes de Computadores','Engenharia de Software']};
+const BANCAS=['Cebraspe','FGV','FCC','Vunesp','Cesgranrio','IBFC','Instituto AOCP','Idecan','Consulplan','Quadrix','Própria (Forças Armadas)','Outra'];
 const COR=['#0d1b3d','#c9a227','#3d5a99','#8a6d0f','#6b7a9e','#b3892a'];
 const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 let Q=[],qErr=false;
-const KEYS={'Português':['língua portuguesa','português','interpretação de texto'],'Raciocínio Lógico':['raciocínio lógico','lógica'],'Informática':['informática','noções de informática'],'Direito Constitucional':['direito constitucional','constituição'],'Direito Administrativo':['direito administrativo','atos administrativos'],'Direito Penal':['direito penal','código penal'],'Direito Processual Civil':['processo civil','processual civil'],'Direito Tributário':['tributário'],'Contabilidade':['contabilidade'],'Matemática Financeira':['matemática financeira','juros'],'Conhecimentos Bancários':['bancários','sistema financeiro'],'Atualidades':['atualidades'],'Legislação do SUS':['sus','saúde pública']};
+const KEYS={'Português':['língua portuguesa','português','interpretação de texto'],'Raciocínio Lógico':['raciocínio lógico','lógica'],'Informática':['informática','noções de informática'],'Direito Constitucional':['direito constitucional','constituição'],'Direito Administrativo':['direito administrativo','atos administrativos'],'Direito Penal':['direito penal','código penal'],'Direito Processual Civil':['processo civil','processual civil'],'Direito Tributário':['tributário'],'Contabilidade':['contabilidade'],'Matemática Financeira':['matemática financeira','juros'],'Conhecimentos Bancários':['bancários','sistema financeiro'],'Atualidades':['atualidades'],'Legislação do SUS':['sus','saúde pública'],'Matemática':['matemática'],'Estatuto das Guardas Municipais':['guardas municipais','13.022'],'Direitos Humanos':['direitos humanos'],'Direito Penal Militar':['penal militar'],'Lei de Execução Penal':['execução penal','7.210'],'História do Brasil':['história do brasil'],'Geografia do Brasil':['geografia'],'Inglês':['inglês','língua inglesa'],'Física':['física:','física -','física geral','cinemática'],'Química':['química'],'Direito Previdenciário':['previdenciário','seguridade social'],'Ética no Serviço Público':['ética no serviço público'],'Processo Legislativo':['processo legislativo'],'Regimento Interno':['regimento interno'],'Legislação de Trânsito':['trânsito','9.503'],'Banco de Dados':['banco de dados','sql'],'Redes de Computadores':['redes de computadores'],'Engenharia de Software':['engenharia de software']};
 const NOVO=()=>({p:{area:'Administrativa',cargo:'',banca:'FGV',data:'',horas:3,mats:null,ed:null},resp:[],h:{},fav:{},hoje:{},min:{},ult:null});
 let S=NOVO(),st={},user=null,erroMsg='';
 const CFG=window.APROVA_CONFIG||{};
