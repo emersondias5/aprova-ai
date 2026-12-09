@@ -5,6 +5,8 @@ Plataforma de preparação para concursos públicos: plano de estudos, banco de 
 ## Estrutura
 
 ```
+index.js, app.json,        App nativo (Expo SDK 58) para iPhone e Android
+  package.json, src/       Usa o mesmo Supabase e a mesma função de IA
 docs/                      App (PWA) publicado pelo GitHub Pages
   index.html               O app inteiro
   config.js                URL e chave pública (anon) do Supabase  ← você preenche
@@ -63,5 +65,20 @@ supabase/
 - A chave da IA fica só no servidor; cada pessoa tem limite diário de uso.
 - "Excluir minha conta" (perfil) apaga tudo do usuário, como a Apple exige para apps na App Store.
 
+## App nativo (Expo)
+
+### Testar de graça no iPhone (Expo Go)
+1. Instale o **Expo Go** pela App Store e entre com a sua conta Expo.
+2. No Safari, abra **snack.expo.dev** e entre com a mesma conta.
+3. No menu do Snack, toque em **Import git repository** e cole `https://github.com/emersondias5/aprova-ai`.
+4. Escolha **iOS** na pré-visualização e abra no Expo Go (ou leia o QR code com a câmera).
+
+Entre com a mesma conta do app web: os dados são os mesmos.
+Os links de confirmação de e-mail e de nova senha abrem a versão web.
+
+### Publicar no TestFlight / App Store (exige Apple Developer pago)
+1. Abra **launch.expo.dev**, cole o link deste repositório e escolha **App Store**.
+2. Entre com a conta Expo e depois com a conta Apple Developer e toque em **Launch**.
+
 ## Próxima etapa
-Etapa 6: app nativo com Expo (iOS e Android), reaproveitando este mesmo Supabase.
+Etapa 7: publicação nas lojas (App Store e Google Play) e ampliação do banco de questões.

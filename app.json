@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "APROVA AI",
+    "slug": "aprova-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#0d1b3d",
+    "scheme": "aprovaai",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "com.emersondias5.aprovaai",
+      "supportsTablet": false,
+      "buildNumber": "1",
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "com.emersondias5.aprovaai",
+      "versionCode": 1,
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#0d1b3d" }
+    }
+  }
+}
